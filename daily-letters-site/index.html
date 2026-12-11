@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily letters</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Letters">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eaf1fb">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender, everyday ritual between two sisters
+   IDEA a tiny post office: sheets of paper, coloured envelopes, a yellow mailbox
+   PICTURE the current sheet on its pile; later the envelope beside the mailbox
+   COLOUR airmail pale blue ground, ink blue, airmail red, mailbox yellow, envelope tints
+   TYPE Caveat for handwriting, Figtree for the interface
+   LAYOUT top nav of three pages; one calm column per page */
+:root{color-scheme:light dark;--bg:light-dark(#eaf1fb,#0f1626);--card:light-dark(#ffffff,#18223a);--ink:light-dark(#14224a,#e6ecfb);--soft:light-dark(#5a6788,#9ba8c9);--line:light-dark(#c9d6ee,#2c3a5c);--red:#d6453d;--blue:#2a54c4;--pi:#14224a}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#eaf1fb;--card:#fff;--ink:#14224a;--soft:#5a6788;--line:#c9d6ee}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.stage:focus-visible,.btn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+button.main,.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,16px) 56px}
+.muted{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1.5px solid var(--line)}
+.bar .in{max-width:760px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;justify-content:space-between}
+.brand{font-family:Caveat,cursive;font-size:30px;font-weight:700;line-height:1}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+h1{font-size:clamp(32px,6vw,44px);line-height:1.05;letter-spacing:-.02em;margin:8px 0 6px}
+h2{font-size:20px;margin:0 0 8px}
+.lead{margin:0 0 16px;color:var(--soft)}
+.days{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;margin-bottom:14px}
+.day{flex:none;min-width:58px;padding:6px 10px;display:grid;justify-items:center;line-height:1.2}
+.day b{font-size:16px}.day small{font-size:13px;color:var(--soft)}
+.day.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.day.on small{color:inherit;opacity:.8}
+.day.today{box-shadow:inset 0 -3px 0 var(--red)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.pick{display:grid;gap:10px;max-width:520px}
+textarea,input[type=text],input[type=date]{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);min-height:44px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.big-hand{font-family:Caveat,cursive;font-size:32px;line-height:1.2;margin:0 0 6px}
+.msg{min-height:22px;margin-top:10px;font-size:14px;color:var(--soft)}
+</style>
+<header class="bar"><div class="in">
+  <span class="brand">Daily letters</span>
+  <nav id="nav" aria-label="Pages">
+    <a href="#today" data-p="today">My day</a>
+    <a href="#mailbox" data-p="mailbox">Mailbox</a>
+    <a href="#week" data-p="week">Week</a>
+  </nav>
+</div></header>
+<div class="wrap">
+  <div id="setup" class="card pick" hidden>
+    <h2 style="margin:0">Set up this phone</h2>
+    <p class="muted" style="margin:0">Each of you does this once on your own phone. Use the same start date on both.</p>
+    <label for="meName">Your name</label><input type="text" id="meName" autocomplete="off">
+    <label for="themName">Her name</label><input type="text" id="themName" autocomplete="off">
+    <label for="startD">Day 1 is</label><input type="date" id="startD">
+    <button class="main" id="saveSetup" type="button">Start</button>
+  </div>
+  <div id="main" hidden>
+    <div class="days" id="days" role="tablist" aria-label="Days"></div>
+
+<style>
+.pile{position:relative;padding:0 10px 18px 0}
+.pile::before,.pile::after{content:"";position:absolute;inset:10px 0 8px 10px;border-radius:6px;background:#fff;box-shadow:0 1px 3px #0002;transform:rotate(1.6deg)}
+.pile::after{inset:5px 5px 13px 5px;transform:rotate(-1deg)}
+.pile.last::before,.pile.last::after{display:none}
+.sheet{position:relative;z-index:1;border-radius:6px;padding:20px 22px 18px;background:#fff;color:var(--pi);box-shadow:0 2px 6px #0002;min-height:400px;display:flex;flex-direction:column;animation:in .35s ease;background-image:linear-gradient(90deg,transparent 46px,#d6453d33 46px 47px,transparent 47px)}
+@keyframes in{from{opacity:0;transform:translateX(28px) rotate(1.5deg)}to{opacity:1;transform:none}}
+.sheet .num{position:absolute;top:14px;right:16px;font-size:14px;color:#14224a99;font-weight:600}
+.sheet h3{font-family:Caveat,cursive;font-size:34px;line-height:1.05;margin:0 70px 10px 0;font-weight:700}
+.sheet .body{flex:1}
+.sheet .note{font-family:Caveat,cursive;font-size:27px;line-height:1.3;color:var(--blue);margin:0 0 12px}
+.hint{font-size:14px;color:#14224aaa;margin:0 0 10px}
+.lines{width:100%;background:repeating-linear-gradient(transparent 0 31px,#14224a22 31px 32px);border:0;border-radius:0;font-family:Caveat,cursive;font-size:25px;line-height:32px;padding:0 4px;min-height:192px;resize:vertical;color:var(--pi)}
+.lines.short{min-height:96px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nav button{background:#fff;border-color:#14224a33;color:var(--pi)}
+.nav button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#14224a33}.dots i.on{background:var(--pi)}
+.score{display:flex;align-items:center;gap:14px;margin-top:20px}
+.score input{flex:1;accent-color:var(--red);height:44px}
+.score output{font-family:Caveat,cursive;font-size:84px;line-height:1;font-weight:700;min-width:2ch;text-align:right;color:var(--red)}
+.scale{display:flex;justify-content:space-between;font-size:13px;color:#14224a99}
+.emojis{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.emojis button{font-size:26px;padding:0;background:#fff;border-color:#14224a22}
+.emojis button[aria-pressed=true]{border:3px solid var(--red)}
+.photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.photo img{width:150px;height:150px;object-fit:cover;border:6px solid #fff;border-bottom-width:22px;box-shadow:0 2px 6px #0003;transform:rotate(-2deg)}
+.envs{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.envs button{width:64px;height:44px;padding:0;border-radius:4px;border:2px solid #14224a22;box-shadow:0 1px 3px #0002}
+.envs button[aria-pressed=true]{border:3px solid var(--red);transform:translateY(-3px)}
+.done{text-align:center;padding:24px}
+</style>
+    <section data-page="today">
+      <h1>My day</h1>
+      <p class="lead">Fill in one sheet at a time. When they're done, they go into an envelope.</p>
+      <div id="letterBox"></div>
+    </section>
+
+<style>
+.post{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center}
+@media(max-width:520px){.post{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;width:min(100%,320px);aspect-ratio:3/2;margin:70px auto 10px;touch-action:none;user-select:none;--env:#f4f6fb}
+.stage.drag{z-index:20;transition:none}
+.stage.back{transition:transform .25s}
+.eb{position:absolute;inset:0;border-radius:6px;background:var(--env);border:8px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--env) 12px 18px,var(--blue) 18px 30px,var(--env) 30px 36px) 8}
+.flap{position:absolute;left:8px;right:8px;top:8px;height:58%;background:color-mix(in srgb,var(--env) 82%,#14224a);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:scaleY(-1);z-index:1;transition:transform .5s ease}
+.closed .flap{transform:scaleY(1);z-index:4}
+.sheets{position:absolute;left:14%;right:14%;top:-40%;height:85%;z-index:2;transition:transform .9s cubic-bezier(.5,0,.3,1)}
+.sheets i{position:absolute;inset:0;border-radius:4px;background:#fff;box-shadow:0 1px 3px #0003}
+.in .sheets{transform:translateY(60%)}
+.ef{position:absolute;inset:8px;background:var(--env);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:3}
+.ef::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.6%,#14224a33 50%,transparent 50.4%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.6%,#14224a33 50%,transparent 50.4%) right/50% 100% no-repeat}
+.addr{position:absolute;left:0;right:0;bottom:16%;text-align:center;z-index:5;font-family:Caveat,cursive;font-size:24px;color:var(--pi);opacity:0;transition:opacity .4s}
+.closed .addr{opacity:1}
+.seal{position:absolute;left:50%;top:52%;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--red);z-index:5;transform:scale(0);transition:transform .3s .4s;box-shadow:inset 0 -3px 0 #0003}
+.closed .seal{transform:scale(1)}
+.mailbox{position:relative;width:100%;max-width:230px;margin:0 auto;aspect-ratio:5/6;transition:transform .2s}
+.mailbox svg{width:100%;height:100%}
+.mailbox.hot{transform:scale(1.06)}
+.mailbox.gulp{animation:gulp .5s}
+@keyframes gulp{40%{transform:scale(1.08) rotate(-2deg)}}
+.mailbox .count{font:800 11px Figtree,system-ui,sans-serif;fill:#4a3500}
+.mailbox .sflap{transform-box:fill-box;transform-origin:top;transition:transform .2s}
+.mailbox.hot .sflap{transform:scaleY(.25)}
+.ptake{display:flex;gap:8px;flex-wrap:wrap}
+.ptake .btn{background:#fff;color:var(--pi);border-color:#14224a33;position:relative}
+.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:18px}
+.mini{border-radius:10px;padding:14px;color:var(--pi);background:#fff;box-shadow:0 1px 4px #0002;border-top:14px solid var(--env,#f4f6fb)}
+.mini h3{margin:0 0 4px;font-size:16px}
+.mini .big{font-size:30px;font-weight:800}
+.mini p{font-family:Caveat,cursive;font-size:22px;line-height:1.2;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mini img{width:100%;max-height:260px;object-fit:cover;border-radius:6px}
+.mini .cap{font-size:20px;color:#14224acc}
+.slots{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0 4px;font-size:14px}
+.slots span{padding:4px 10px;border-radius:999px;border:1.5px solid var(--line)}
+.slots .in{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+    <section data-page="mailbox">
+      <h1>Mailbox</h1>
+      <p class="lead">When her envelope arrives on WhatsApp, add it here. Open the mailbox together in the evening.</p>
+      <div class="card" style="text-align:center">
+        <div id="mailboxBig"></div>
+        <div class="slots" id="slots"></div>
+        <div class="actions" style="justify-content:center">
+          <label class="btn" for="recvFile">Add her envelope<input type="file" id="recvFile" accept=".json,application/json,text/plain"></label>
+          <span id="openBtn"></span>
+        </div>
+        <div class="msg" id="mailMsg" aria-live="polite"></div>
+      </div>
+      <div id="opened"></div>
+    </section>
+
+<style>
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wk>div{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;font-size:13px}
+.wk .e{font-size:22px;line-height:1.2}.wk img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;margin-top:4px}
+.wk .lab{grid-column:1/-1;text-align:left;border:0;background:none;padding:8px 0 0;font-weight:700;font-size:15px}
+.fig{position:relative;height:220px;margin-top:12px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;gap:16px;font-size:14px;margin-top:6px}.key i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+    <section data-page="week">
+      <h1>The week</h1>
+      <p class="lead">Only days whose mailbox has been opened show here.</p>
+      <div class="card">
+        <div id="weekGrid"></div>
+        <div class="fig" id="chart"><svg id="chartSvg" role="img" aria-label="Daily scores"></svg></div>
+        <div class="key" id="key"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Keep a backup</h2>
+        <p class="muted" style="margin:0">Everything lives only on this phone. Always open Daily letters from its Home Screen icon, and save a backup every evening.</p>
+        <div class="actions">
+          <button type="button" class="main" id="backup">Save a backup</button>
+          <label class="btn" for="restoreFile">Restore a backup<input type="file" id="restoreFile" accept=".json,application/json,text/plain"></label>
+          <button type="button" id="editSetup">Change names or dates</button>
+        </div>
+        <div class="msg" id="weekMsg" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+  <p class="muted" id="status" style="margin-top:20px"></p>
+</div>
+
+<script>
+{
+const EMO=["😊","🙂","😄","🥰","😌","🤗","😎","🥳","😐","😶","🙃","🫠","🤔","😬","😔","😢","😭","🥲","😤","😠","😩","😰","🤯","😴","🥱","🤒","💪","🫶","✨","🌱","☀️","🌧️","🍵","📺","📚","🚶‍♀️"];
+const ENV=[["#f4f6fb","Airmail white"],["#d9b38c","Kraft"],["#ffd6e0","Rose"],["#cfeedd","Mint"],["#cfe0ff","Sky"],["#e3d7fb","Lilac"],["#ffe9a8","Butter"]];
+const PAGES=5,ROUTES=["today","mailbox","week"],KEY="daily-letters-v1";
+const $=id=>document.getElementById(id);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==="text")e.textContent=v;else if(x.startsWith("on"))e.addEventListener(x.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(x,v===true?"":v)}for(const c of k)if(c!=null)e.append(c);return e};
+let D={cfg:null,logs:{},recv:{},opened:{}};
+try{const s=localStorage.getItem(KEY);if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
+const S={day:1,anim:false};
+const status=t=>{$("status").textContent=t};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D));return true}catch(e){status("This phone's storage is full or blocked. Save a backup from the Week page.");return false}}
+const me=()=>D.cfg.me,them=()=>D.cfg.them;
+const localISO=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parseLocal=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const todayNum=()=>{const n=Math.floor((new Date(new Date().toDateString())-parseLocal(D.cfg.start))/864e5)+1;return Math.min(7,Math.max(1,n))};
+const dateOf=n=>{const d=parseLocal(D.cfg.start);d.setDate(d.getDate()+n-1);return d};
+const envOf=l=>(l&&l.env)||"#f4f6fb";
+const safeImg=s=>typeof s==="string"&&/^data:image\/(jpeg|png|webp);base64,/.test(s)?s:"";
+const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const route=()=>{const h=location.hash.slice(1);return ROUTES.includes(h)?h:"today"};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"letter";
+
+function showRoute(){const r=route();for(const s of document.querySelectorAll("[data-page]"))s.hidden=s.dataset.page!==r;
+  for(const a of document.querySelectorAll("#nav a")){a.removeAttribute("aria-current");if(a.dataset.p===r)a.setAttribute("aria-current","page")}
+  $("days").hidden=r==="week";if(r==="week")renderWeek();window.scrollTo(0,0)}
+window.addEventListener("hashchange",showRoute);
+
+let mbN=0;
+function mailboxEl(id){const n="m"+(++mbN),d=el("div",{class:"mailbox",id});d.innerHTML=`<svg viewBox="0 0 200 240" aria-hidden="true">
+<defs>
+<linearGradient id="${n}b" x1="0" x2="1"><stop offset="0" stop-color="#b98a00"/><stop offset=".18" stop-color="#f2c12e"/><stop offset=".45" stop-color="#ffd84d"/><stop offset=".55" stop-color="#ffe27a"/><stop offset=".85" stop-color="#e3ad12"/><stop offset="1" stop-color="#a87b00"/></linearGradient>
+<linearGradient id="${n}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#d9a40a"/></linearGradient>
+<linearGradient id="${n}p" x1="0" x2="1"><stop offset="0" stop-color="#3a3f48"/><stop offset=".45" stop-color="#7d8592"/><stop offset="1" stop-color="#2a2e35"/></linearGradient>
+<linearGradient id="${n}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1408"/><stop offset="1" stop-color="#4a3a14"/></linearGradient>
+<radialGradient id="${n}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="100" cy="228" rx="70" ry="9" fill="url(#${n}g)"/>
+<rect x="88" y="176" width="24" height="50" fill="url(#${n}p)"/>
+<rect x="72" y="220" width="56" height="7" rx="2" fill="#2f333a"/>
+<path d="M44 70 Q44 26 100 24 Q156 26 156 70 Z" fill="url(#${n}t)"/>
+<path d="M50 64 Q54 34 100 31 Q130 32 144 48" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+<rect x="40" y="66" width="120" height="10" rx="3" fill="#a87b00"/>
+<rect x="44" y="74" width="112" height="106" fill="url(#${n}b)"/>
+<rect x="40" y="176" width="120" height="8" rx="3" fill="#8f6900"/>
+<rect x="64" y="86" width="72" height="14" rx="7" fill="url(#${n}s)"/>
+<rect class="sflap" x="62" y="83" width="76" height="10" rx="4" fill="#e9b71f" stroke="#a87b00" stroke-width="1.2"/>
+<rect x="72" y="106" width="56" height="16" rx="3" fill="#1d3a8a"/>
+<text x="100" y="118" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="11" letter-spacing="2.5" fill="#ffd84d">POST</text>
+<rect x="58" y="128" width="84" height="44" rx="3" fill="none" stroke="#a87b00" stroke-width="1.6"/>
+<rect x="59" y="129" width="82" height="42" rx="2" fill="#fff" fill-opacity=".08"/>
+<text class="count" x="100" y="150" text-anchor="middle"></text>
+<circle cx="128" cy="160" r="3.2" fill="#5a4300"/><rect x="127.2" y="161" width="1.6" height="5" fill="#5a4300"/>
+<circle cx="63" cy="133" r="1.6" fill="#8f6900"/><circle cx="137" cy="133" r="1.6" fill="#8f6900"/><circle cx="63" cy="167" r="1.6" fill="#8f6900"/><circle cx="137" cy="167" r="1.6" fill="#8f6900"/>
+<rect x="44" y="74" width="10" height="106" fill="#000" opacity=".06"/>
+</svg>`;return d}
+
+function showSetup(){$("main").hidden=true;$("setup").hidden=false;const c=D.cfg||{};$("meName").value=c.me||"";$("themName").value=c.them||"";$("startD").value=c.start||localISO(new Date())}
+$("saveSetup").addEventListener("click",()=>{const m=$("meName").value.trim(),t=$("themName").value.trim(),s=$("startD").value;if(!m||!t||!s){status("Please fill in both names and the start date.");return}
+  D.cfg={me:m,them:t,start:s};save();status("");boot()});
+
+function renderDays(){const d=$("days");d.replaceChildren();const t=todayNum();
+  for(let n=1;n<=7;n++)d.append(el("button",{class:"day"+(n===S.day?" on":"")+(n===t?" today":""),role:"tab","aria-selected":n===S.day?"true":"false",onclick:()=>{if(S.anim)return;S.day=n;renderDay()}},el("b",{text:"Day "+n}),el("small",{text:dateOf(n).toLocaleDateString("en-GB",{day:"numeric",month:"short"})})))}
+
+function curLog(){const k=String(S.day);if(!D.logs[k])D.logs[k]={day:S.day,env:"#f4f6fb",page:0,summary:"",score:5,scoreSet:false,emoji:"",photo:"",photoNote:"",status:"draft"};return D.logs[k]}
+let tmr=null;
+const said=t=>{const s=$("saved");if(s)s.textContent=t};
+function touch(){clearTimeout(tmr);tmr=setTimeout(()=>{if(save())said("Saved on this phone")},500)}
+
+function filled(L,p){return p===0?true:p===1?L.summary.trim().length>0:p===2?!!L.scoreSet:p===3?!!L.emoji:p===4?!!(L.photo||L.photoNote.trim()):true}
+function go(L,p){L.page=p;save();renderLetter()}
+
+function renderLetter(){const box=$("letterBox");box.replaceChildren();const L=curLog();
+  if(L.status==="sealed"){box.append(sentCard(L));return}
+  if(L.status==="kept"){box.append(el("div",{class:"card done"},el("p",{class:"big-hand",text:"You kept today's letter"}),el("p",{class:"muted",text:"It didn't go to the mailbox. It stays with you."}),el("button",{text:"Reopen",onclick:()=>{L.status="draft";L.page=PAGES;save();renderLetter()}})));return}
+  if(L.status==="packed"){box.append(postScene(L,true));return}
+  const p=Math.min(L.page||0,PAGES);if(p===PAGES){box.append(envChooser(L));return}
+  const pile=el("div",{class:"pile"+(p===PAGES-1?" last":"")}),sh=el("article",{class:"sheet"});
+  sh.append(el("span",{class:"num",text:"Sheet "+(p+1)+" of "+PAGES}));const body=el("div",{class:"body"});sh.append(body);let upd=()=>{};
+  if(p===0)body.append(el("h3",{text:"Dear "+me()+","}),el("p",{class:"note",text:"Here is today's letter. Fill in each sheet, then seal them in an envelope for "+them()+"."}),el("p",{class:"hint",text:"Four short sheets follow: your day, a score, an emoji and something that helped."}));
+  if(p===1){body.append(el("h3",{text:"Today, in a few lines"}),el("p",{class:"hint",text:"What did you do, where, with whom? What did you look at most on your screens?"}));
+    const t=el("textarea",{id:"sum",class:"lines","aria-label":"Summary of the day"});t.value=L.summary;t.addEventListener("input",()=>{L.summary=t.value;touch();upd()});body.append(t)}
+  if(p===2){body.append(el("h3",{text:"How was today, out of 10?"}),el("p",{class:"hint",text:"There is no right or wrong score."}));
+    const o=el("output",{for:"sc",text:L.scoreSet?String(L.score):"?"}),r=el("input",{type:"range",id:"sc",min:"0",max:"10",step:"1",value:String(L.score),"aria-label":"Score out of 10"});
+    r.addEventListener("input",()=>{L.score=+r.value;L.scoreSet=true;o.textContent=r.value;touch();upd()});
+    body.append(el("div",{class:"score"},r,o),el("div",{class:"scale"},el("span",{text:"0 · very hard"}),el("span",{text:"10 · really good"})))}
+  if(p===3){body.append(el("h3",{text:"Today's emoji"}),el("p",{class:"hint",text:"Pick the one that feels closest."}));
+    const g=el("div",{class:"emojis",role:"group","aria-label":"Emoji"});
+    const draw=()=>g.replaceChildren(...EMO.map(x=>el("button",{type:"button","aria-pressed":L.emoji===x?"true":"false",text:x,onclick:()=>{L.emoji=x;draw();touch();upd()}})));draw();body.append(g)}
+  if(p===4){body.append(el("h3",{text:"Something that helped today"}),el("p",{class:"hint",text:"A photo of something that helped you get through the day, and a note about it. A photo or a note is enough."}));
+    const cam=el("input",{type:"file",id:"cam",accept:"image/*",capture:"environment"}),lib=el("input",{type:"file",id:"lib",accept:"image/*"});
+    const pick=el("div",{class:"ptake"},el("label",{class:"btn",for:"cam",text:"📷 Take a photo"},cam),el("label",{class:"btn",for:"lib",text:"Choose from Photos"},lib));
+    const pr=el("div",{class:"photo"});
+    const drawP=()=>{pr.replaceChildren(pick);if(L.photo)pr.prepend(el("img",{src:L.photo,alt:"Something that helped today"}))};drawP();
+    const onPick=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;said("Adding photo…");try{L.photo=await shrink(f,640,.68);drawP();touch();upd()}catch(x){said("Could not add the photo")}};
+    cam.addEventListener("change",onPick);lib.addEventListener("change",onPick);
+    const t=el("textarea",{id:"pn",class:"lines short","aria-label":"Note about the photo",placeholder:"Why did this help?"});t.value=L.photoNote;t.addEventListener("input",()=>{L.photoNote=t.value;touch();upd()});
+    body.append(pr,el("label",{for:"pn",class:"hint",text:"Note"}),t)}
+  sh.append(el("div",{class:"hint",id:"saved","aria-live":"polite",style:"min-height:20px;margin:6px 0 0"}));
+  const next=el("button",{type:"button",class:"main",text:p===PAGES-1?"Choose an envelope":"Next sheet"});
+  upd=()=>{next.disabled=!filled(L,p)};upd();next.addEventListener("click",()=>{if(filled(L,p))go(L,p+1)});
+  sh.append(el("div",{class:"nav"},el("button",{type:"button",text:"Back",disabled:p===0,onclick:()=>go(L,p-1)}),el("div",{class:"dots","aria-hidden":"true"},...Array.from({length:PAGES},(_,i)=>el("i",{class:i<=p?"on":""}))),next));
+  pile.append(sh);box.append(pile)}
+
+function shrink(f,max,q){return new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL("image/jpeg",q))};i.onerror=rej;i.src=u})}
+
+function stage(L,closed){const st=el("div",{class:"stage"+(closed?" in closed":""),tabindex:"0","aria-label":"Envelope",style:"--env:"+envOf(L)});
+  const sh=el("div",{class:"sheets"});for(let i=0;i<PAGES;i++)sh.append(el("i",{style:"transform:rotate("+((i-2)*2.5)+"deg) translateY("+(i*3)+"px)"}));
+  st.append(el("div",{class:"eb"}),el("div",{class:"flap"}),sh,el("div",{class:"ef"}),el("div",{class:"addr",text:"to "+them()+" ✈"}),el("div",{class:"seal"}));return st}
+
+function envChooser(L){const c=el("div",{class:"card"});c.append(el("h2",{text:"Choose your envelope"}),el("p",{class:"muted",style:"margin:0",text:"Your five sheets are ready. Pick a colour, then seal them in."}));
+  const st=stage(L,false),g=el("div",{class:"envs",role:"group","aria-label":"Envelope colour"});
+  const draw=()=>g.replaceChildren(...ENV.map(([col,n])=>el("button",{type:"button",title:n,"aria-label":n,"aria-pressed":L.env===col?"true":"false",style:"background:"+col,onclick:()=>{L.env=col;st.style.setProperty("--env",col);save();draw()}})));draw();
+  c.append(st,g,el("div",{class:"actions"},el("button",{text:"Back",onclick:()=>go(L,PAGES-1)}),el("button",{class:"main",text:"Seal the envelope",onclick:pack})));return c}
+
+function postScene(L,closed){const c=el("div",{class:"card"});const st=stage(L,closed),mb=mailboxEl("mailboxSmall");
+  c.append(el("h2",{text:"Post it"}),el("p",{class:"muted",id:"envHint",style:"margin:0",text:closed?"Drag the envelope into the mailbox.":"Folding your sheets…"}),el("div",{class:"post"},st,mb),
+    el("div",{class:"actions"},el("button",{class:"main",text:"Drop in the mailbox",onclick:()=>post(st)}),el("button",{text:"Keep it today",onclick:()=>finish("kept")}),el("button",{text:"Reopen",onclick:()=>{L.status="draft";L.page=PAGES;save();renderLetter()}})));
+  let sx=0,sy=0,drag=false;
+  const over=e=>{const r=mb.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom};
+  st.addEventListener("pointerdown",e=>{if(!st.classList.contains("closed"))return;drag=true;sx=e.clientX;sy=e.clientY;st.setPointerCapture(e.pointerId);st.classList.add("drag");st.classList.remove("back")});
+  st.addEventListener("pointermove",e=>{if(!drag)return;st.style.transform="translate("+(e.clientX-sx)+"px,"+(e.clientY-sy)+"px) rotate(-6deg) scale(.8)";mb.classList.toggle("hot",over(e))});
+  st.addEventListener("pointerup",e=>{if(!drag)return;drag=false;st.classList.remove("drag");mb.classList.remove("hot");if(over(e))post(st);else{st.classList.add("back");st.style.transform=""}});
+  st.addEventListener("keydown",e=>{if(e.key==="Enter"&&st.classList.contains("closed"))post(st)});
+  setTimeout(updCounts,0);return c}
+
+function pack(){const L=curLog();S.anim=true;L.status="packed";save();const box=$("letterBox");box.replaceChildren();const w=postScene(L,false);box.append(w);const st=w.querySelector(".stage");
+  const t=reduce()?0:1;setTimeout(()=>st.classList.add("in"),60*t);setTimeout(()=>{st.classList.add("closed");const h=$("envHint");if(h)h.textContent="Drag the envelope into the mailbox."},1100*t+20);setTimeout(()=>{S.anim=false},1500*t+40)}
+
+function post(st){if(!st.classList.contains("closed"))return;const mb=$("mailboxSmall");S.anim=true;const t=reduce()?0:1;
+  const r=st.getBoundingClientRect(),m=mb.getBoundingClientRect();st.classList.add("back");st.style.transition="transform .45s ease-in, opacity .45s";
+  st.style.transform="translate("+(m.left+m.width/2-r.left-r.width/2)+"px,"+(m.top+m.height*.38-r.top-r.height/2)+"px) scale(.15)";st.style.opacity="0";
+  setTimeout(()=>mb.classList.add("gulp"),460*t);setTimeout(()=>finish("sealed"),1000*t+20)}
+
+function finish(stt){const L=curLog();L.status=stt;L.sealedAt=Date.now();save();S.anim=false;renderLetter();renderMail()}
+
+function envelopeData(L){return{kind:"daily-letter",v:1,day:L.day,from:me(),env:L.env,summary:L.summary,score:L.score,emoji:L.emoji,photo:L.photo,photoNote:L.photoNote,sealedAt:L.sealedAt}}
+async function sendEnvelope(L,msg){const name="envelope-day"+L.day+"-"+slug(me())+".json",txt=JSON.stringify(envelopeData(L));
+  const file=new File([txt],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Envelope for "+them()});msg.textContent="Sent. Ask "+them()+" to add it in her Mailbox.";L.sentAt=Date.now();save();return}}catch(e){if(e&&e.name==="AbortError"){msg.textContent="Not sent yet.";return}}
+  const a=el("a",{href:URL.createObjectURL(new Blob([txt],{type:"application/json"})),download:name});document.body.append(a);a.click();a.remove();
+  msg.textContent="Saved as "+name+". Send this file to "+them()+" on WhatsApp.";L.sentAt=Date.now();save()}
+
+function sentCard(L){const msg=el("div",{class:"msg","aria-live":"polite"});
+  return el("div",{class:"card done"},el("p",{class:"big-hand",text:"Your envelope is in the mailbox ✉"}),
+    el("p",{class:"muted",text:"Now send a copy to "+them()+", so it reaches her mailbox too."}),
+    el("div",{class:"actions",style:"justify-content:center"},el("button",{class:"main",text:L.sentAt?"Send again":"Send to "+them(),onclick:()=>sendEnvelope(L,msg)}),el("a",{class:"btn",href:"#mailbox",text:"Go to the mailbox"})),msg)}
+
+function sealedMine(n){const L=D.logs[String(n)];return !!(L&&L.status==="sealed")}
+function updCounts(){const n=(sealedMine(S.day)?1:0)+(D.recv[String(S.day)]?1:0),t=n===1?"1 envelope":n+" envelopes";for(const b of document.querySelectorAll(".mailbox .count"))b.textContent=t}
+
+function renderMail(){const big=$("mailboxBig");if(!big.firstChild)big.append(mailboxEl("mb"));updCounts();
+  const k=String(S.day),mine=sealedMine(S.day),hers=!!D.recv[k];
+  $("slots").replaceChildren(el("span",{class:mine?"in":"",text:(mine?"✓ ":"")+me()}),el("span",{class:hers?"in":"",text:(hers?"✓ ":"")+them()}));
+  const ob=$("openBtn");ob.replaceChildren();const o=$("opened");o.replaceChildren();
+  if(D.opened[k]){ob.append(el("span",{class:"muted",text:"Opened"}));o.append(el("div",{class:"open"},mini(me(),mine?D.logs[k]:null,D.logs[k]),mini(them(),D.recv[k],null)));return}
+  ob.append(el("button",{class:"main",type:"button",text:"Open it together",disabled:!(mine||hers),onclick:()=>{D.opened[k]=true;save();renderMail();renderWeek()}}))}
+
+function mini(name,L,own){const d=el("div",{class:"mini",style:"--env:"+envOf(L)});d.append(el("h3",{text:name}));
+  if(!L){d.append(el("p",{style:"font-family:inherit;font-size:14px",text:own&&own.status==="kept"?"Kept today's letter.":"No envelope for this day."}));return d}
+  d.append(el("div",{class:"big",text:(L.emoji||"")+" "+L.score+"/10"}),el("p",{text:L.summary||""}));const s=safeImg(L.photo);if(s)d.append(el("img",{src:s,alt:"Something that helped"}));
+  if(L.photoNote)d.append(el("p",{class:"cap",text:L.photoNote}));return d}
+
+$("recvFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";const msg=$("mailMsg");if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||o.kind!=="daily-letter")throw 0;const day=Math.round(+o.day);if(!(day>=1&&day<=7))throw 0;
+    const env={day,from:String(o.from||them()).slice(0,60),env:/^#[0-9a-fA-F]{6}$/.test(o.env)?o.env:"#f4f6fb",summary:String(o.summary||"").slice(0,5000),score:Math.max(0,Math.min(10,Math.round(+o.score||0))),emoji:String(o.emoji||"").slice(0,16),photo:safeImg(o.photo),photoNote:String(o.photoNote||"").slice(0,2000)};
+    D.recv[String(day)]=env;if(!save())return;if(day!==S.day){S.day=day;renderDay()}else renderMail();msg.textContent="Her envelope for day "+day+" is in your mailbox."}
+  catch(x){msg.textContent="That file isn't an envelope from Daily letters."}});
+
+function renderWeek(){const g=$("weekGrid");g.replaceChildren();const w=el("div",{class:"wk"});const pts={me:[],them:[]};
+  for(const who of["me","them"]){w.append(el("div",{class:"lab",text:who==="me"?me():them()}));
+    for(let n=1;n<=7;n++){const k=String(n),op=D.opened[k],L=who==="me"?(sealedMine(n)?D.logs[k]:null):D.recv[k],c=el("div");c.append(el("div",{text:"D"+n}));
+      if(op&&L){c.style.background=envOf(L);c.style.color="#14224a";c.append(el("div",{class:"e",text:L.emoji||"·"}),el("div",{text:L.score+"/10"}));const s=safeImg(L.photo);if(s)c.append(el("img",{src:s,alt:""}));pts[who].push([n,L.score])}
+      else c.append(el("div",{class:"e muted",text:op&&who==="me"&&D.logs[k]&&D.logs[k].status==="kept"?"🔒":"–"}));w.append(c)}}
+  g.append(w);drawChart(pts);$("key").replaceChildren(...[[me(),"var(--red)"],[them(),"var(--blue)"]].map(([n,c])=>el("span",{},el("i",{style:"background:"+c}),n)))}
+
+let lastPts={me:[],them:[]};
+function drawChart(p){lastPts=p;const s=$("chartSvg"),W=s.clientWidth,H=s.clientHeight;if(!W)return;const L=28,R=14,T=12,B=26,x=n=>L+(n-1)*(W-L-R)/6,y=v=>T+(10-v)*(H-T-B)/10;
+  let h="";for(const v of[0,5,10])h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text>`;
+  for(let n=1;n<=7;n++)if(W>=520||n%2)h+=`<text x="${x(n)}" y="${H-6}" text-anchor="middle" font-size="13" fill="var(--soft)">D${n}</text>`;
+  for(const[r,c]of[["me","var(--red)"],["them","var(--blue)"]]){const q=p[r];if(q.length>1)h+=`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${q.map(([n,v])=>x(n)+","+y(v)).join(" ")}"/>`;
+    for(const[n,v]of q)h+=`<circle cx="${x(n)}" cy="${y(v)}" r="5" fill="${c}"/>`}
+  if(!p.me.length&&!p.them.length)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--soft)">Scores gather here as mailboxes are opened</text>`;
+  s.innerHTML=h}
+const ro=new ResizeObserver(()=>drawChart(lastPts));ro.observe($("chart"));
+
+$("backup").addEventListener("click",()=>{const txt=JSON.stringify(Object.assign({kind:"daily-letters-backup",savedAt:Date.now()},D)),name="daily-letters-backup-"+slug(me())+"-"+localISO(new Date())+".json";
+  const a=el("a",{href:URL.createObjectURL(new Blob([txt],{type:"application/json"})),download:name});document.body.append(a);a.click();a.remove();$("weekMsg").textContent="Saved "+name+"."});
+$("restoreFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!o||o.kind!=="daily-letters-backup"||!o.cfg)throw 0;D={cfg:o.cfg,logs:o.logs||{},recv:o.recv||{},opened:o.opened||{}};save();$("weekMsg").textContent="Backup restored.";boot()}
+  catch(x){$("weekMsg").textContent="That file isn't a Daily letters backup."}});
+$("editSetup").addEventListener("click",showSetup);
+
+function renderDay(){renderDays();renderLetter();renderMail();renderWeek()}
+function boot(){if(!D.cfg){showSetup();return}$("setup").hidden=true;$("main").hidden=false;S.day=todayNum();renderDay();showRoute()}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+boot();
+}
+</script>
+</body>
+</html>
